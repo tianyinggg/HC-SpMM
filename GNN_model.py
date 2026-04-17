@@ -97,6 +97,10 @@ class HCSPMMFunctionFixed32(torch.autograd.Function):
 
         tmp = HCSPMM.forward_fixed32_fused(d_output, row_pointers, column_index, blockPartition, edgeToColumn, edgeToRow, hybrid_type, row_nzr, col_nzr, weights.transpose(0, 1))
         d_input, d_input_prime = tmp[0], tmp[1]
+
+        # Local fallback kept for reference:
+        # d_input_prime = HCSPMM.forward_fixed32(d_output, row_pointers, column_index, blockPartition, edgeToColumn, edgeToRow, hybrid_type, row_nzr, col_nzr)[0]
+        # d_input = torch.mm(d_input_prime, weights.transpose(0,1))
         
         d_weights = torch.mm(X.transpose(0,1), d_input_prime)
 
@@ -118,9 +122,11 @@ class HCSPMMFunctionFinal(torch.autograd.Function):
         X, weights, row_pointers, column_index, blockPartition, edgeToColumn, edgeToRow, hybrid_type, row_nzr, col_nzr, output = ctx.saved_tensors
         
         tmp = HCSPMM.forward_final_fused(d_output, row_pointers, column_index, blockPartition, edgeToColumn, edgeToRow, hybrid_type, row_nzr, col_nzr, weights.transpose(0, 1), output)
+        d_input, d_input_prime = tmp[0], tmp[1]
+
+        # Local fallback kept for reference:
         # d_input_prime = HCSPMM.forward(d_output, row_pointers, column_index, blockPartition, edgeToColumn, edgeToRow, hybrid_type, row_nzr, col_nzr)[0]
         # d_input = torch.mm(d_input_prime, weights.transpose(0,1))
-        d_input, d_input_prime = tmp[0], tmp[1]
         d_weights = torch.mm(X.transpose(0,1), d_input_prime)
         # print(d_input[0])
 

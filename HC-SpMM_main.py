@@ -43,13 +43,21 @@ num_row_windows = (num_nodes + BLK_H - 1) // BLK_H
 # row_nzr = torch.zeros(num_row_windows + 1, dtype=torch.int)
 # col_nzr = torch.zeros(16 * num_row_windows, dtype=torch.int)
 output = torch.zeros(num_nodes * args.hidden, dtype=torch.float).reshape(num_nodes, args.hidden)
+# Local variant kept for reference:
+# output_hidden = torch.zeros(num_nodes * args.hidden, dtype=torch.float).reshape(num_nodes, args.hidden)
+# output_final = torch.zeros(num_nodes * args.classes, dtype=torch.float).reshape(num_nodes, args.classes)
 
 column_index = column_index.cuda()
 row_pointers = row_pointers.cuda()
 output = output.cuda()
+# Local variant kept for reference:
+# output_hidden = output_hidden.cuda()
+# output_final = output_final.cuda()
 
 start = time.perf_counter()
 blockPartition, edgeToColumn, edgeToRow, hybrid_type, row_nzr, col_nzr = HYGNN.preprocess(column_index, row_pointers, num_nodes, num_edges, num_row_windows)
+# Local variant kept for reference:
+# blockPartition, edgeToColumn, edgeToRow, hybrid_type, row_nzr, col_nzr = HCSPMM.preprocess(column_index, row_pointers, num_nodes, num_edges, num_row_windows)
 build_neighbor_parts = time.perf_counter() - start
 print("Prep. (ms):\t{:.3f}".format(build_neighbor_parts*1e3))
 
@@ -79,11 +87,17 @@ if args.model == "gcn":
         def forward(self):
             x = dataset.x
             x = self.relu(self.conv1(x, row_pointers, column_index, blockPartition, edgeToColumn, edgeToRow, hybrid_type, row_nzr, col_nzr, output))
+            # Local variant kept for reference:
+            # x = self.relu(self.conv1(x, row_pointers, column_index, blockPartition, edgeToColumn, edgeToRow, hybrid_type, row_nzr, col_nzr, output_hidden))
             x = F.dropout(x, training=self.training)
             for Gconv in self.hidden_layers:
                 x = Gconv(x, row_pointers, column_index, blockPartition, edgeToColumn, edgeToRow, hybrid_type, row_nzr, col_nzr, output)
+                # Local variant kept for reference:
+                # x = Gconv(x, row_pointers, column_index, blockPartition, edgeToColumn, edgeToRow, hybrid_type, row_nzr, col_nzr, output_hidden)
                 x = self.relu(x)
             x = self.conv2(x, row_pointers, column_index, blockPartition, edgeToColumn, edgeToRow, hybrid_type, row_nzr, col_nzr, output)
+            # Local variant kept for reference:
+            # x = self.conv2(x, row_pointers, column_index, blockPartition, edgeToColumn, edgeToRow, hybrid_type, row_nzr, col_nzr, output_final)
             return F.log_softmax(x, dim=1)
 
 elif args.model == "gin":
@@ -102,11 +116,17 @@ elif args.model == "gin":
         def forward(self):
             x = dataset.x
             x = self.relu(self.conv1(x, row_pointers, column_index, blockPartition, edgeToColumn, edgeToRow, hybrid_type, row_nzr, col_nzr, output))
+            # Local variant kept for reference:
+            # x = self.relu(self.conv1(x, row_pointers, column_index, blockPartition, edgeToColumn, edgeToRow, hybrid_type, row_nzr, col_nzr, output_hidden))
             x = F.dropout(x, training=self.training)
             for Gconv in self.hidden_layers:
                 x = Gconv(x, row_pointers, column_index, blockPartition, edgeToColumn, edgeToRow, hybrid_type, row_nzr, col_nzr, output)
+                # Local variant kept for reference:
+                # x = Gconv(x, row_pointers, column_index, blockPartition, edgeToColumn, edgeToRow, hybrid_type, row_nzr, col_nzr, output_hidden)
                 x = self.relu(x)
             x = self.conv2(x, row_pointers, column_index, blockPartition, edgeToColumn, edgeToRow, hybrid_type, row_nzr, col_nzr, output)
+            # Local variant kept for reference:
+            # x = self.conv2(x, row_pointers, column_index, blockPartition, edgeToColumn, edgeToRow, hybrid_type, row_nzr, col_nzr, output_final)
             return F.log_softmax(x, dim=1)
 
 

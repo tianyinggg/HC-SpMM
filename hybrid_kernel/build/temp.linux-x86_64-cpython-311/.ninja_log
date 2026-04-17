@@ -1,0 +1,7 @@
+# ninja log v5
+0	20596	1775007036484821170	/workspace/HC-SpMM/hybrid_kernel/build/temp.linux-x86_64-cpython-311/hybrid_all.o	469b10a12aedfdba
+0	65143	1775007081021742609	/workspace/HC-SpMM/hybrid_kernel/build/temp.linux-x86_64-cpython-311/hybrid_all_kernel.o	6a08701b7f43a8d8
+91	74282	1775030939515213681	/workspace/HC-SpMM/hybrid_kernel/build/temp.linux-x86_64-cpython-311/hybrid_all_kernel.o	6a08701b7f43a8d8
+27	60129	1775046395198580269	/workspace/HC-SpMM/hybrid_kernel/build/temp.linux-x86_64-cpython-311/hybrid_all_kernel.o	6a08701b7f43a8d8
+27	56156	1775099119688016668	/workspace/HC-SpMM/hybrid_kernel/build/temp.linux-x86_64-cpython-311/hybrid_all_kernel.o	6a08701b7f43a8d8
+103	62085	1775614736357949910	/workspace/HC-SpMM/hybrid_kernel/build/temp.linux-x86_64-cpython-311/hybrid_all_kernel.o	6a08701b7f43a8d8
